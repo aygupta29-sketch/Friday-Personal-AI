@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#07111f">
+  <meta name="description" content="FRIDAY — your personal voice-first AI assistant prototype.">
+  <title>FRIDAY — Personal Assistant</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">F</span><div><strong>FRIDAY</strong><small>PERSONAL ASSISTANT</small></div></div>
+      <div class="status"><span class="status-dot"></span><span id="connectionLabel">LOCAL MODE</span></div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="eyebrow">VOICE • MEMORY • DAILY SUPPORT</div>
+        <div class="core-wrap" aria-label="FRIDAY voice assistant">
+          <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+          <button class="core" id="voiceButton" aria-label="Start voice input">
+            <span class="core-inner"><span class="mic">⌁</span><span class="core-label" id="coreLabel">TAP TO TALK</span></span>
+          </button>
+        </div>
+        <h1>Good to see you.</h1>
+        <p class="subtitle" id="statusText">I'm FRIDAY. What would you like to work on?</p>
+        <div class="quick-actions">
+          <button class="quick" data-prompt="Give me a quick plan for today.">Plan my day</button>
+          <button class="quick" data-prompt="Help me focus for the next 25 minutes.">Focus session</button>
+          <button class="quick" data-prompt="Tell me something interesting about science or technology.">Surprise me</button>
+        </div>
+      </section>
+
+      <section class="workspace">
+        <div class="panel chat-panel">
+          <div class="panel-head"><div><span class="eyebrow">CONVERSATION</span><h2>Talk to FRIDAY</h2></div><button class="text-button" id="clearChat">Clear</button></div>
+          <div class="messages" id="messages" aria-live="polite">
+            <article class="message friday"><div class="avatar">F</div><div class="bubble"><b>FRIDAY</b><p>Hello. I'm running in local mode right now. I can chat, speak replies, remember notes on this device, and help with simple reminders. Connect an AI service later for richer conversations.</p></div></article>
+          </div>
+          <form class="composer" id="chatForm">
+            <input id="messageInput" autocomplete="off" placeholder="Message FRIDAY…" aria-label="Message FRIDAY">
+            <button class="send" type="submit" aria-label="Send message">➤</button>
+          </form>
+          <div class="small-note">Your local notes stay in this browser. Don't save passwords or sensitive information here.</div>
+        </div>
+
+        <aside class="side-column">
+          <section class="panel">
+            <div class="panel-head"><div><span class="eyebrow">PERSONAL MEMORY</span><h2>Things to remember</h2></div></div>
+            <form id="memoryForm" class="stack-form"><input id="memoryInput" maxlength="180" placeholder="Add a goal or preference…"><button class="outline-button" type="submit">Save note</button></form>
+            <ul id="memoryList" class="memory-list"><li class="empty">No notes saved yet.</li></ul>
+          </section>
+          <section class="panel">
+            <div class="panel-head"><div><span class="eyebrow">CHECK-INS</span><h2>Reminders</h2></div></div>
+            <form id="reminderForm" class="stack-form">
+              <input id="reminderText" maxlength="100" placeholder="What should I remind you?">
+              <div class="form-row"><input id="reminderTime" type="datetime-local" aria-label="Reminder date and time"><button class="outline-button" type="submit">Add</button></div>
+            </form>
+            <ul id="reminderList" class="memory-list"><li class="empty">No reminders yet.</li></ul>
+            <p class="small-note">Reminders are checked while this app is open. Browser notifications require permission and may vary by device.</p>
+          </section>
+        </aside>
+      </section>
+    </main>
+    <footer>FRIDAY prototype · Hybrid-ready · Your device, your controls</footer>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
