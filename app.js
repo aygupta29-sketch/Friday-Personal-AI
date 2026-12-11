@@ -71,15 +71,108 @@ setInterval(()=>{
   if(changed){save(STORAGE.reminders,reminders);renderReminders();}
 },15000);
 function setupRecognition(){
-  const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!SpeechRecognition){$("voiceButton").disabled=true;$("coreLabel").textContent="VOICE UNAVAILABLE";$("statusText").textContent="Voice input isn't supported in this browser. Try Chrome on Android.";return;}
-  recognition=new SpeechRecognition();recognition.lang="en-IN";recognition.interimResults=false;recognition.maxAlternatives=1;
-  recognition.onstart=()=>{listening=true;$("voiceButton").classList.add("listening");$("coreLabel").textContent="LISTENING…";$("statusText").textContent="I'm listening.";};
-  recognition.onresult=e=>handlePrompt(e.results[0][0].transcript);
-  recognition.onerror=e=>toast("Voice input: "+e.error);
-  recognition.onend=()=>{listening=false;$("voiceButton").classList.remove("listening");$("coreLabel").textContent="TAP TO TALK";$("statusText").textContent="Ready when you are.";};
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const button = $("voiceButton");
+
+  if (!button) {
+    console.error("FRIDAY: voiceButton element was not found.");
+    return;
+  }
+
+  if (!window.isSecureContext) {
+    button.disabled = true;
+    $("coreLabel").textContent = "SECURE CONNECTION NEEDED";
+    $("statusText").textContent = "Open FRIDAY using its HTTPS GitHub Pages address.";
+    return;
+  }
+
+  if (!SpeechRecognition) {
+    button.disabled = true;
+    $("coreLabel").textContent = "VOICE UNAVAILABLE";
+    $("statusText").textContent = "This browser does not provide speech recognition. Try the latest Google Chrome on Android.";
+    return;
+  }
+
+  try {
+    recognition = new SpeechRecognition();
+    recognition.lang = "en-IN";
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+    recognition.continuous = false;
+
+    recognition.onstart = () => {
+      listening = true;
+      button.classList.add("listening");
+      $("coreLabel").textContent = "LISTENING…";
+      $("statusText").textContent = "I'm listening. Speak now.";
+    };
+
+    recognition.onresult = (event) => {
+      const transcript = event.results?.[0]?.[0]?.transcript;
+      if (transcript) {
+        handlePrompt(transcript);
+      } else {
+        toast("I couldn't understand that. Please try again.");
+      }
+    };
+
+    recognition.onnomatch = () => {
+      toast("I couldn't recognize those words. Please try again.");
+    };
+
+    recognition.onerror = (event) => {
+      const messages = {
+        "not-allowed": "Microphone or speech permission was denied. Check Chrome site permissions.",
+        "service-not-allowed": "The speech service is blocked by the browser or device.",
+        "no-speech": "I didn't hear speech. Please try speaking closer to your phone.",
+        "audio-capture": "No microphone is available. Check your phone's microphone permission.",
+        "network": "Speech recognition needs a working internet connection. Check your connection and retry.",
+        "language-not-supported": "The selected speech language is not supported."
+      };
+      const message = messages[event.error] || `Speech recognition error: ${event.error}`;
+      $("statusText").textContent = message;
+      toast(message);
+    };
+
+    recognition.onend = () => {
+      listening = false;
+      button.classList.remove("listening");
+      $("coreLabel").textContent = "TAP TO TALK";
+      if (!$("statusText").textContent.includes("permission") &&
+          !$("statusText").textContent.includes("internet") &&
+          !$("statusText").textContent.includes("microphone") &&
+          !$("statusText").textContent.includes("supported")) {
+        $("statusText").textContent = "Ready when you are.";
+      }
+    };
+  } catch (error) {
+    recognition = null;
+    button.disabled = true;
+    $("coreLabel").textContent = "VOICE SETUP FAILED";
+    $("statusText").textContent = `Voice setup failed: ${error.message || error}`;
+    console.error("FRIDAY speech setup failed:", error);
+  }
 }
-$("voiceButton").addEventListener("click",()=>{if(!recognition)return;try{if(listening)recognition.stop();else recognition.start();}catch{toast("Voice input is already starting.");}});
+
+$("voiceButton").addEventListener("click", () => {
+  if (!recognition) {
+    toast("Voice recognition isn't available in this browser. Try Chrome on Android.");
+    return;
+  }
+  try {
+    if (listening) {
+      recognition.stop();
+    } else {
+      recognition.start();
+    }
+  } catch (error) {
+    const message = error.name === "InvalidStateError"
+      ? "Voice recognition is already starting. Please wait a moment."
+      : `Couldn't start voice input: ${error.message || error}`;
+    toast(message);
+    console.error("FRIDAY voice button error:", error);
+  }
+});
 setupRecognition();renderMemories();renderReminders();
 if("serviceWorker" in navigator && location.protocol!=="file:"){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}
 if(navigator.onLine){$("connectionLabel").textContent="ONLINE • LOCAL AI";}else{$("connectionLabel").textContent="OFFLINE • LOCAL AI";}
