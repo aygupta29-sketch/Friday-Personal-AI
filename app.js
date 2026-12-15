@@ -28,22 +28,41 @@ function speakText(text){
   if(female||english) utterance.voice=female||english;
   speechSynthesis.speak(utterance);
 }
-function replyFor(input){
-  const s=input.toLowerCase();
-  if(/\b(hello|hi|hey|good morning|good evening)\b/.test(s)) return "Hello. It's good to hear from you. What would you like to focus on today?";
-  if(/\b(plan|schedule|today|routine)\b/.test(s)) return "Let's keep it manageable: choose one important task, one small personal task, and a proper break. Tell me your priorities and I can help arrange them.";
-  if(/\b(focus|study|work|procrastinat|letharg)\b/.test(s)) return "Let's make the first step very small. Pick one task, set a 20-minute timer on your phone, and begin with just the first page or problem. You can reassess after that.";
-  if(/\b(sad|stress|stressed|overwhelm|lonely|tired|bad day)\b/.test(s)) return "That sounds like a lot to carry. You don't have to solve everything at once. Would it help to talk through what happened, or would you prefer a simple next step?";
-  if(/\b(remember|memory|notes)\b/.test(s)) return memories.length ? "Here are the notes saved on this device: "+memories.map(x=>x.text).join("; ")+". You can edit or remove them in the memory panel." : "I don't have any saved notes yet. Add something in the Things to remember panel.";
-  if(/\b(science|technology|biotech|robot|ai)\b/.test(s)) return "That's an interesting area. I can help break a topic into fundamentals, explain how it works, and suggest a learning path. Which part are you curious about?";
-  if(/\b(thank you|thanks)\b/.test(s)) return "You're welcome. Happy to help.";
-  return "I'm currently using my built-in local mode, so my replies are limited. I can still help you plan, reflect, save notes and manage reminders. Connect an AI backend to enable open-ended conversations.";
+async function replyFor(input){
+  const response = await fetch(
+    "https://laptop-pp4n45b8.taild603a1.ts.net/api/chat",
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        model: "llama3.2:latest",
+        messages: [
+          { role: "user", content: input }
+        ],
+        stream: false
+      })
+    }
+  );
+
+  if (!response.ok) {
+    throw new Error("AI server returned error: " + response.status);
+  }
+
+  const data = await response.json();
+  return data.message.content;
 }
-function handlePrompt(text){
+async function handlePrompt(text){
   const clean=text.trim(); if(!clean)return;
   addMessage(clean,"user");
-  const answer=replyFor(clean);
-  setTimeout(()=>addMessage(answer,"friday",true),250);
+  try {
+    const answer = await replyFor(clean);
+    addMessage(answer,"friday",true);
+  } catch (error) {
+    console.error("FRIDAY AI request failed:", error);
+    addMessage("I couldn't reach my AI server. Please check that your laptop is awake and Ollama, Caddy, and Tailscale are running, then try again.", "friday", true);
+  }
 }
 $("chatForm").addEventListener("submit",e=>{e.preventDefault();handlePrompt($("messageInput").value);$("messageInput").value="";});
 document.querySelectorAll("[data-prompt]").forEach(b=>b.addEventListener("click",()=>handlePrompt(b.dataset.prompt)));
