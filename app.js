@@ -38,9 +38,13 @@ async function replyFor(input){
       },
       body: JSON.stringify({
         model: "llama3.2:latest",
-        messages: [
-          { role: "user", content: input }
-        ],
+       messages: [
+  { role: "system", content: "You are FRIDAY, a helpful, intelligent, friendly personal AI assistant. Maintain conversation context, understand follow-up questions, and respond naturally and clearly." },
+  ...read(STORAGE.chat, []).slice(-20).map(m => ({
+    role: m.who === "user" ? "user" : "assistant",
+    content: m.text
+  }))
+],
         stream: false
       })
     }
